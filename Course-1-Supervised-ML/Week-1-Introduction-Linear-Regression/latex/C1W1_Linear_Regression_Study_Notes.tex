@@ -1,0 +1,877 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx} % Times New Roman for body text & math
+\usepackage[scaled=0.92]{helvet} % Clean sans-serif for badges & labels
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont={bf,color=primary}]{caption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+% Color Palette (Academic Deep Navy & Slate Teal)
+\definecolor{primary}{RGB}{20,54,93}
+\definecolor{secondary}{RGB}{15,118,110}
+\definecolor{accent}{RGB}{180,83,9}
+\definecolor{codebg}{RGB}{246,248,250}
+\definecolor{codeframe}{RGB}{208,215,222}
+\definecolor{codecomment}{RGB}{100,116,139}
+\definecolor{codekeyword}{RGB}{15,76,129}
+\definecolor{codestring}{RGB}{21,128,61}
+\definecolor{boxbg}{RGB}{240,245,250}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=secondary,
+    citecolor=primary,
+    pdftitle={Course 1 Week 1 Study Notes - Machine Learning Specialization},
+    pdfauthor={Ali Khan (Notes Author) | Instructor: Andrew Ng}
+}
+
+% Vertical Breathing
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+% Header & Footer
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{22pt}
+\lhead{\small\textcolor{primary}{\textbf{ML Specialization: Course 1, Week 1}}}
+\rhead{\small\textcolor{secondary}{\textbf{Notes by Ali Khan $\cdot$ Course by Andrew Ng}}}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{primary}\leaders\hrule height \headrulewidth\hfill}}
+
+% Eye-catching Styled Section, Subsection & Subsubsection Headings (100% Canvas & TeX Live native)
+\makeatletter
+\renewcommand{\@seccntformat}[1]{%
+  \csname format#1cnt\endcsname
+}
+\newcommand{\formatsectioncnt}{%
+  \colorbox{primary}{\strut\hspace{4pt}\sffamily\normalsize\bfseries\color{white}SECTION \thesection\hspace{4pt}}\hspace{8pt}%
+}
+\newcommand{\formatsubsectioncnt}{%
+  \colorbox{secondary!15}{\strut\hspace{3pt}\sffamily\small\bfseries\color{secondary}\thesubsection\hspace{3pt}}\hspace{6pt}%
+}
+\newcommand{\formatsubsubsectioncnt}{%
+  {\color{accent}$\blacktriangleright$}\hspace{5pt}{\sffamily\small\bfseries\color{accent}\thesubsubsection}\hspace{6pt}%
+}
+
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-16pt plus -4pt minus -2pt}%
+  {8pt plus 2pt}%
+  {\normalfont\Large\bfseries\color{primary}\sectionbox}}
+
+\newcommand{\sectionbox}[1]{%
+  \noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}#1\vspace{3pt}%
+    }%
+  }%
+}
+
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-12pt plus -3pt minus -1pt}%
+  {5pt plus 1pt}%
+  {\normalfont\large\bfseries\color{primary}\subsectionbar}}
+
+\newcommand{\subsectionbar}[1]{%
+  \noindent #1\par\vspace{2pt}{\color{secondary!45}\hrule height 0.8pt}%
+}
+
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\z@}%
+  {-8pt plus -2pt minus -1pt}%
+  {3pt plus 1pt}%
+  {\normalfont\normalsize\bfseries\color{accent}}}
+\makeatother
+
+% Callout Box Macro with Left Accent Border
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{primary}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \hfill\colorbox{boxbg}{%
+        \parbox{\dimexpr\linewidth-2\fboxsep-4pt\relax}{%
+          \vspace{4pt}\textbf{\color{primary}#1:}\hspace{0.4em}#2\vspace{4pt}%
+        }%
+      }%
+    }%
+  }\vspace{6pt}%
+}
+
+% Listings Configuration for Clean Python Code
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codecomment}\itshape,
+    keywordstyle=\color{codekeyword}\bfseries,
+    stringstyle=\color{codestring},
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=8pt,
+    numberstyle=\tiny\color{codecomment},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    frame=single,
+    rulecolor=\color{codeframe},
+    xleftmargin=12pt,
+    framexleftmargin=12pt,
+    aboveskip=8pt,
+    belowskip=8pt
+}
+\lstset{style=pythonstyle}
+
+\begin{document}
+
+% Title Block (Modern Academic Hero Banner)
+\noindent\colorbox{primary}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \vspace{10pt}
+    \begin{center}
+      {\sffamily\footnotesize\bfseries\color{white!85!secondary} STANFORD UNIVERSITY \& DEEPLEARNING.AI $\bullet$ COURSERA SPECIALIZATION}\\[6pt]
+      {\LARGE\bfseries\color{white} Machine Learning Specialization (Andrew Ng)}\\[6pt]
+      {\large\bfseries\color{white!92!secondary} Course 1: Supervised Machine Learning --- Regression and Classification}\\[6pt]
+      \colorbox{secondary}{%
+        \parbox{0.88\linewidth}{%
+          \centering\vspace{3pt}{\normalsize\bfseries\color{white} Week 1 Study Guide: Foundations, Cost Function $J(w,b)$ \& Gradient Descent}\vspace{3pt}%
+        }%
+      }\\[6pt]
+      {\small\itshape\color{white!90} Comprehensive Theoretical Notes, Step-by-Step Calculus Derivations, Worked Numerical Examples \& Python Lab Code}\\[6pt]
+      {\sffamily\small\bfseries\color{white} Course Instructor: Prof.\ Andrew Ng \hspace{10pt}$\vert$\hspace{10pt} Study Notes Authored by: Ali Khan}
+    \end{center}
+    \vspace{8pt}
+  }%
+}
+\vspace{8pt}
+
+\tableofcontents
+\vspace{8pt}
+\hrule height 0.4pt
+\vspace{8pt}
+
+% ============================================================================
+\section{Overview of Machine Learning \& Core Paradigms}
+% ============================================================================
+
+\subsection{Definition and Historical Context}
+Traditional software engineering works well when humans can write explicit, step-by-step rules (for example, computing the shortest GPS path from point $A$ to point $B$). However, for complex perceptual and decision tasks---such as web search ranking, human speech recognition, diagnosing diseases from X-rays, or building self-driving cars---writing explicit rules by hand is not feasible. Instead, we build algorithms that learn patterns directly from data.
+
+\begin{itemize}
+    \item \textbf{Arthur Samuel's Definition (1950s):} Machine learning is the \textit{``field of study that gives computers the ability to learn without being explicitly programmed.''}
+    \item \textbf{The Checkers Program Milestone:} Arthur Samuel was not a master checkers player himself, yet he programmed a computer to play tens of thousands of games of checkers against itself. By observing which board positions tended to lead to wins and which tended to lead to losses, the program learned to recognize good and bad board states and eventually surpassed Samuel's own playing ability.
+    \item \textbf{Core Learning Principle:} Giving a learning algorithm more training opportunities (experience/data) generally improves its predictive performance. If Samuel's program had played far fewer games, its performance would have been significantly worse.
+    \item \textbf{Specialization Structure \& Industry Impact:}
+    \begin{itemize}
+        \item \textbf{Course 1 \& Course 2:} Focus on \textbf{Supervised Learning} (regression, classification, neural networks, and decision trees), which accounts for roughly 99\% of current real-world economic value created by machine learning.
+        \item \textbf{Course 3:} Focuses on \textbf{Unsupervised Learning}, \textbf{Recommender Systems}, and \textbf{Reinforcement Learning}.
+        \item \textbf{Economic Value \& AGI:} A McKinsey study estimates that AI and machine learning will create an additional \$13 trillion USD in annual economic value by 2030, expanding far beyond software into retail, travel, transportation, automotive, manufacturing, agriculture, and healthcare. While \textbf{Artificial General Intelligence (AGI)}---building machines as intelligent as humans across all tasks---remains decades or centuries away (50 to 500+ years) and is often overhyped, researchers view learning algorithms (including brain-inspired models) as the most promising path forward.
+        \item \textbf{Tools vs.\ Practical Engineering Skill:} Knowing machine learning algorithms is like owning a state-of-the-art hammer and hand drill, whereas building a production ML system is like building a three-story house. Applying best practices prevents engineering teams from spending six months pursuing an ineffective direction.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Supervised vs.\ Unsupervised Learning}
+The two most widely used paradigms in machine learning are \textbf{supervised learning} and \textbf{unsupervised learning}. The distinction depends entirely on whether the training dataset includes target output labels $y$.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Comparison of Supervised Learning and Unsupervised Learning}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\textbf{Attribute} & \textbf{Supervised Learning} & \textbf{Unsupervised Learning} \\
+\midrule
+\textbf{Training Data Format} & Paired examples $(x, y)$ containing both input features $x$ and ``right answer'' target labels $y$. & Unlabeled data $(x)$ containing only input features $x$ with \textbf{no} output labels $y$. \\
+\addlinespace
+\textbf{Core Objective} & Learn an input-to-output mapping $x \rightarrow y$ so the model can predict $\hat{y}$ for brand-new, unseen inputs $x$. & Automatically discover hidden structure, patterns, groupings, or interesting properties in the data without human supervision. \\
+\addlinespace
+\textbf{Major Sub-Types} & \textbf{1. Regression} (predicting continuous numbers)\newline \textbf{2. Classification} (predicting discrete categories) & \textbf{1. Clustering} (grouping similar data points)\newline \textbf{2. Anomaly Detection} (flagging unusual events)\newline \textbf{3. Dimensionality Reduction} (compressing data) \\
+\addlinespace
+\textbf{Classic Applications} & Spam filtering, speech recognition, machine translation, online ad click prediction, self-driving car object localization, factory visual defect inspection, housing prices, medical diagnosis. & Google News story grouping, DNA microarray gene expression grouping, customer market segmentation, financial fraud detection, high-dimensional feature compression. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Deep Dive into Supervised Learning}
+In supervised learning, we train a model on historical pairs of inputs $x$ and true target labels $y$, then deploy the trained model to predict $y$ on new inputs $x$ it has never seen before.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Real-World Supervised Learning Input-to-Output Mappings Covered in Lecture}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{lXXl}
+\toprule
+\textbf{Application} & \textbf{Input Feature ($x$)} & \textbf{Target Output Label ($y$)} & \textbf{Problem Type} \\
+\midrule
+\textbf{Email Spam Filter} & Text of an incoming email & Spam ($1$) or Not Spam ($0$) & Classification \\
+\textbf{Speech Recognition} & Audio clip recording & Text transcript & Sequence / Supervised \\
+\textbf{Machine Translation} & English sentence & Spanish, Arabic, Hindi, Chinese, or Japanese text & Sequence / Supervised \\
+\textbf{Online Advertising} & Ad details + user profile info & Will user click? ($1 = \text{Click}, 0 = \text{No}$) & Classification \\
+\textbf{Self-Driving Car} & Camera image + radar/sensor data & Position/location of other cars on road & Regression / Detection \\
+\textbf{Visual Inspection} & Picture of manufactured cell phone & Has scratch, dent, or defect? (Yes/No) & Classification \\
+\textbf{Real Estate Pricing} & Size of house (in square feet) & Selling price (in thousands of dollars) & Regression \\
+\textbf{Breast Cancer Tool} & Tumor size (and patient age) & Benign ($0$) or Malignant ($1$ / Type 1, 2) & Classification \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Regression vs.\ Classification}
+Within supervised learning, the problem type is determined by the nature of the target output variable $y$:
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Regression vs.\ Classification in Supervised Learning}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\textbf{Dimension} & \textbf{Regression} & \textbf{Classification} \\
+\midrule
+\textbf{Output Nature} & Predicts a \textbf{continuous numerical value} chosen from infinitely many possible numbers. & Predicts a \textbf{discrete category (class)} chosen from a small, finite, limited set of possible outputs. \\
+\addlinespace
+\textbf{Output Label Format} & Any real number within a continuous range (e.g., $\$150{,}000$, $\$70{,}000$, $\$183{,}000$, $1.5$, or $-33.2$). & Non-numeric labels (``cat'' vs.\ ``dog'', ``benign'' vs.\ ``malignant'') or discrete integer codes ($0, 1$ or $0, 1, 2$) where intermediate numbers like $0.5$ or $1.7$ are invalid categories. \\
+\addlinespace
+\textbf{Geometric Behavior} & Fits a continuous line or curve $f(x)$ passing close to the data points to interpolate/extrapolate values. & Fits a \textbf{decision boundary} line or curve that separates different classes (e.g., separating circles $\circ$ for benign from crosses $\times$ for malignant on a 2D plot of age vs.\ tumor size). \\
+\addlinespace
+\textbf{Lecture Example} & \textbf{Housing Price Prediction:} Given a $750\text{ sq ft}$ house, fitting a straight line predicts $\approx \$150{,}000$, whereas fitting a curve predicts $\approx \$200{,}000$. & \textbf{Breast Cancer Detection:} Given tumor size $x_1$ and patient age $x_2$ (plus clump thickness, cell size uniformity, cell shape uniformity), predict Benign ($0$) or Malignant ($1$, or Type 1 vs.\ Type 2 cancer). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Deep Dive into Unsupervised Learning}
+In unsupervised learning, the dataset consists only of inputs $\{x^{(1)}, x^{(2)}, \dots, x^{(m)}\}$ without any right-answer labels $y$. For instance, if given patient age and tumor size without benign/malignant labels, the algorithm cannot diagnose cancer; instead, it looks for inherent groupings or structure.
+
+\begin{enumerate}
+    \item \textbf{Clustering Algorithms:} Automatically partition unlabeled data points into distinct groups (clusters) based on similarity.
+    \begin{itemize}
+        \item \textbf{Google News Story Grouping:} Every day, Google News scans hundreds of thousands of internet news articles and groups related stories together automatically. In the lecture example, the top headline \textit{``Giant panda gives birth to rare twin cubs at Japan's oldest zoo''} is automatically grouped with four other articles because the algorithm detects shared word patterns (\textit{``panda''}, \textit{``twin''}, \textit{``zoo''}) without any human employee pre-defining daily topic keywords.
+        \item \textbf{DNA Microarray Analysis:} In a DNA microarray grid, each column represents one person's DNA activity and each row represents a specific gene (such as genes influencing eye color, height, or even distaste for broccoli, Brussels sprouts, or asparagus). Colors (red, green, gray) measure gene expression levels. Clustering groups individuals into biological ``types'' (Type 1, Type 2, Type 3) without knowing any categories in advance.
+        \item \textbf{Customer Market Segmentation:} Companies group large customer databases into distinct market segments. For example, clustering the \textit{DeepLearning.AI} community revealed three primary learner segments: (1) learners seeking knowledge to grow technical skills, (2) learners seeking career development (a promotion or new job), and (3) professionals staying updated on how AI impacts their industry.
+    \end{itemize}
+    \item \textbf{Anomaly Detection:} Learns what normal data looks like and flags unusual events or outliers. Crucially used in financial fraud detection, where unusual transaction patterns signal potential credit card or payment fraud.
+    \item \textbf{Dimensionality Reduction:} Compresses a massive, high-dimensional dataset into a much smaller dataset with fewer features while losing as little information as possible.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{fig1_ml_paradigms.pdf}
+    \caption{\textbf{Visual Comparison of Core Machine Learning Paradigms:} \textbf{(a)} \textit{Supervised Regression} fits a continuous line or curve $f(x)$ to predict numerical housing prices (such as estimating a $750\text{ sq ft}$ house at $\approx \$150\text{k}$ on a straight line vs.\ $\approx \$200\text{k}$ on a curve). \textbf{(b)} \textit{Supervised Classification} learns a decision boundary separating discrete categories (Benign $y=0$ circles vs.\ Malignant $y=1$ crosses across tumor size $x_1$ and patient age $x_2$). \textbf{(c)} \textit{Unsupervised Clustering} automatically groups unlabeled data points $x$ into distinct clusters without any target labels $y$.}
+    \label{fig:ml_paradigms}
+\end{figure}
+
+\takeaway{Quick Self-Check Quiz from Lecture}{
+\textbf{Which tasks use Supervised vs.\ Unsupervised Learning?}
+\begin{itemize}
+    \item \textbf{Email spam filtering} (labeled spam vs.\ non-spam emails) $\rightarrow$ \textbf{Supervised Learning (Classification)}.
+    \item \textbf{Diagnosing diabetes} (labeled patient records: diabetes vs.\ not diabetes) $\rightarrow$ \textbf{Supervised Learning (Classification)}.
+    \item \textbf{Grouping daily news articles by topic} (unlabeled articles) $\rightarrow$ \textbf{Unsupervised Learning (Clustering)}.
+    \item \textbf{Discovering customer market segments automatically} (unlabeled customer database) $\rightarrow$ \textbf{Unsupervised Learning (Clustering)}.
+\end{itemize}
+}
+
+% ============================================================================
+\section{Univariate Linear Regression: Notation \& Model Representation}
+% ============================================================================
+
+\subsection{Standard Machine Learning Notation}
+Using standard mathematical notation and matching Python variable names allows seamless translation between theoretical equations and code implementations.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Standard Mathematical Notation and Python Conventions (Lecture \& Lab 02)}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{llXX}
+\toprule
+\textbf{Symbol} & \textbf{Python Variable} & \textbf{Formal Meaning \& Description} & \textbf{Portland Dataset Example} \\
+\midrule
+$x$ & \texttt{x\_train} & \textbf{Input variable} (also called \textbf{feature} or \textbf{input feature}). & House size in $\text{sq ft}$ (or $1000\text{ sq ft}$) \\
+$y$ & \texttt{y\_train} & \textbf{Output variable} (also called \textbf{target} or \textbf{target variable}); the true ``right answer'' in the training set. & Actual selling price in $\$1000\text{s}$ \\
+$m$ & \texttt{m} & \textbf{Total number of training examples} (total rows in the data table). In Python: \texttt{m = x\_train.shape[0]} or \texttt{len(x\_train)}. & $m = 47$ houses in Portland table ($m = 2$ in Lab 02) \\
+$(x, y)$ & --- & A \textbf{single training example} pair. & $(2104, 400)$ \\
+$(x^{(i)}, y^{(i)})$ & \texttt{x\_i, y\_i} & The \textbf{$i^{\text{th}}$ training example} (row $i$ in the dataset). \textbf{Crucial Note:} Superscript $(i)$ is an \textbf{index}, \textit{not} exponentiation ($x^{(2)} \neq x^2$). Lectures use 1-based indexing ($i = 1, \dots, m$); Python uses 0-based indexing ($i = 0, \dots, m-1$). & For row $i=1$: $x^{(1)} = 2104\text{ sq ft}$, $y^{(1)} = \$400\text{k}$ \\
+$f_{w,b}(x)$ or $f(x)$ & \texttt{f\_wb} & The \textbf{model function} (historically called the \textit{hypothesis}) learned from the training set. & $f_{w,b}(x) = wx + b$ \\
+$\hat{y}$ (``y-hat'') & \texttt{f\_wb} & The model's \textbf{prediction} or \textbf{estimate} for the true target $y$, where $\hat{y}^{(i)} = f_{w,b}(x^{(i)})$. & Predicted price $\approx \$220\text{k}$ for $x = 1250\text{ sq ft}$ \\
+$w, b$ & \texttt{w, b} & \textbf{Parameters} of the model (also called \textbf{weights} or \textbf{coefficients}): $w$ is the \textbf{weight/slope} and $b$ is the \textbf{bias/$y$-intercept}. & Adjusted during training to fit data \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The Supervised Learning Workflow \& Linear Model Equation}
+The supervised learning process follows a clean two-stage pipeline:
+\begin{enumerate}
+    \item \textbf{Training Phase:} Feed the \textbf{training set} $\{(x^{(1)}, y^{(1)}), \dots, (x^{(m)}, y^{(m)})\}$ containing both features $x$ and true targets $y$ into a \textbf{learning algorithm}.
+    \item \textbf{Inference (Prediction) Phase:} The learning algorithm outputs a trained function $f$ (the \textbf{model}). When given a brand-new input feature $x$ (such as a client's $1250\text{ sq ft}$ house that has not yet been sold), the model computes the estimated output prediction $\hat{y} = f(x)$.
+\end{enumerate}
+
+For \textbf{Linear Regression with One Variable} (also called \textbf{Univariate Linear Regression}, where \textit{uni} means one and \textit{variate} means variable), we represent $f$ as a straight line:
+\begin{equation}
+    \hat{y}^{(i)} = f_{w,b}(x^{(i)}) = w x^{(i)} + b
+\end{equation}
+where we often write $f(x)$ as a shorthand for $f_{w,b}(x)$. While complex datasets sometimes require non-linear curves (such as parabolas or polynomials), linear regression serves as the foundational building block for more complex models.
+
+\subsection{Geometric Intuition of Parameters $w$ (Slope) and $b$ (Intercept)}
+In machine learning, \textbf{parameters} are the internal variables adjusted during training to improve the model. In $f_{w,b}(x) = wx + b$:
+\begin{itemize}
+    \item \textbf{Parameter $w$ (Weight / Slope):} Controls the tilt and steepness of the line ($\text{rise} / \text{run}$). A positive $w$ slopes upward to the right, a negative $w$ slopes downward, and $w = 0$ creates a flat horizontal line.
+    \item \textbf{Parameter $b$ (Bias / $y$-Intercept):} Controls where the line crosses the vertical $y$-axis when $x = 0$, since $f_{w,b}(0) = w(0) + b = b$.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Worked Lecture Examples Showing How Parameters $(w, b)$ Determine the Line $f_{w,b}(x)$}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{lllX}
+\toprule
+\textbf{Chosen Parameters} & \textbf{Model Equation $f_{w,b}(x)$} & \textbf{Key Points $(x, \hat{y})$} & \textbf{Geometric Line Behavior} \\
+\midrule
+$w = 0,\; b = 1.5$ & $f(x) = 0 \cdot x + 1.5 = 1.5$ & $(0, 1.5),\; (2, 1.5)$ & Flat \textbf{horizontal line} crossing the vertical axis at $y = 1.5$. Always predicts constant $\hat{y} = 1.5$ regardless of $x$. \\
+\addlinespace
+$w = 0.5,\; b = 0$ & $f(x) = 0.5x$ & $(0, 0),\; (2, 1)$ & Straight line passing directly through the \textbf{origin $(0,0)$} with upward slope $\frac{\Delta y}{\Delta x} = \frac{0.5}{1} = 0.5$. \\
+\addlinespace
+$w = 0.5,\; b = 1$ & $f(x) = 0.5x + 1$ & $(0, 1),\; (2, 2)$ & Straight line shifted upward: crosses the vertical axis at $y$-intercept $b = 1$ with upward slope $w = 0.5$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{fig2_model_representation.pdf}
+    \caption{\textbf{Geometric Intuition of Linear Regression Parameters and Lab 02 Housing Fit:} \textbf{(a)} Varying slope $w$ and $y$-intercept $b$ produces distinct straight lines: $w=0, b=1.5$ is a flat horizontal line at $\hat{y}=1.5$; $w=0.5, b=0$ passes through the origin $(0,0)$ with slope $0.5$; and $w=0.5, b=1$ shifts the line upward to cross the vertical axis at $b=1$. \textbf{(b)} On the Lab 02 dataset $(1.0, 300)$ and $(2.0, 500)$, an initial trial of $w=100, b=100$ (dashed gray line) leaves large vertical residual errors $\hat{y}^{(i)} - y^{(i)}$, whereas $w=200, b=100$ (solid navy line) passes directly through both points ($J=0$) and predicts $\hat{y} = \$340\text{k}$ for a $1200\text{ sq ft}$ house ($x=1.2$).}
+    \label{fig:model_representation}
+\end{figure}
+
+\subsection{Lab 01 \& Lab 02 Code: Model Representation \& Line-by-Line Walkthrough}
+In \textbf{Optional Lab 01} and \textbf{Optional Lab 02}, we use \texttt{NumPy} for scientific arrays and \texttt{Matplotlib} for plotting. The lab uses a two-point housing training set where house size $x$ is measured in $1000\text{ sq ft}$ and price $y$ is measured in $\$1000\text{s}$:
+\begin{itemize}
+    \item House 1 ($i=0$): $x^{(0)} = 1.0$ ($1000\text{ sq ft}$), $y^{(0)} = 300.0$ ($\$300{,}000$).
+    \item House 2 ($i=1$): $x^{(1)} = 2.0$ ($2000\text{ sq ft}$), $y^{(1)} = 500.0$ ($\$500{,}000$).
+\end{itemize}
+Testing $w = 100, b = 100$ gives $\hat{y}^{(0)} = 200$ and $\hat{y}^{(1)} = 300$ (which misses the data), whereas setting $w = 200, b = 100$ gives $\hat{y}^{(0)} = 200(1.0)+100 = 300$ and $\hat{y}^{(1)} = 200(2.0)+100 = 500$, passing through both training points.
+
+\begin{lstlisting}[caption={Lab 02 Implementation: Defining Training Data, Model Function $f_{w,b}(x)$, and Predicting for $1200\text{ sq ft}$}]
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 1. Define training set (x in 1000s of sqft, y in 1000s of dollars)
+x_train = np.array([1.0, 2.0])
+y_train = np.array([300.0, 500.0])
+
+# Number of training examples m
+m = x_train.shape[0]  # Alternatively: m = len(x_train)
+print(f"x_train.shape: {x_train.shape}, Number of training examples m = {m}")
+
+# 2. Define linear regression model function f_{w,b}(x)
+def compute_model_output(x, w, b):
+    """
+    Computes the prediction of a linear model f_{w,b}(x) = w * x + b
+    Args:
+      x (ndarray (m,)): Data, m examples
+      w, b (scalar)   : model parameters (weight and bias)
+    Returns:
+      f_wb (ndarray (m,)): model predictions
+    """
+    m = x.shape[0]
+    f_wb = np.zeros(m)
+    for i in range(m):
+        f_wb[i] = w * x[i] + b
+    return f_wb
+
+# 3. Fit optimal parameters (w = 200, b = 100) and predict for a 1200 sqft house (x = 1.2)
+w = 200
+b = 100
+tmp_f_wb = compute_model_output(x_train, w, b)
+
+x_i = 1.2  # 1200 sqft expressed in 1000s of sqft
+cost_1200sqft = w * x_i + b
+print(f"Predicted price for 1200 sqft house: ${cost_1200sqft:.0f} thousand dollars") # Outputs: $340 thousand dollars
+\end{lstlisting}
+
+\subsubsection{Line-by-Line Explanation of Lab 01 \& Lab 02 Code (Details Not Covered in Video Lectures)}
+While the video lectures focus on mathematical formulas and 1-indexed summations ($i = 1, \dots, m$), the Jupyter notebooks introduce essential Python, NumPy, and Matplotlib mechanics required to write working ML code:
+\begin{itemize}
+    \item \textbf{Jupyter Notebook Cell Types \& Execution (\texttt{Lab 01}):} Jupyter notebooks contain two primary cell types: \textbf{Markdown cells} (formatted documentation text) and \textbf{Code cells} (executable Python code). Pressing \texttt{Shift + Enter} executes the active code cell (or renders the active Markdown cell). If a cell accidentally switches mode, the toolbar dropdown converts it back between \texttt{Code} and \texttt{Markdown}.
+    \item \textbf{Python f-Strings (\texttt{f"...\{variable\}..."}):} Used throughout all labs to embed evaluated variables and format numbers directly inside strings. Adding a format specifier like \texttt{\{cost\_1200sqft:.0f\}} rounds a floating-point number to $0$ decimal places, while \texttt{:8.4f} formats a float to $8$ total character spaces with $4$ decimal places, and \texttt{:0.2e} formats in scientific notation (e.g., \texttt{6.74e-06}).
+    \item \textbf{1D NumPy Arrays \& \texttt{.shape} Tuples (\texttt{np.array}):} \texttt{x\_train = np.array([1.0, 2.0])} creates a 1-dimensional NumPy \texttt{ndarray} of shape \texttt{(2,)}. Calling \texttt{x\_train.shape} returns the Python tuple \texttt{(m,)} where \texttt{x\_train.shape[0]} extracts the first dimension $m$ (the total number of training examples, equivalent to \texttt{len(x\_train)}).
+    \item \textbf{0-Based Indexing in Python vs.\ 1-Based Indexing in Math Lectures:} In lecture slides, training examples are numbered $i = 1, 2, \dots, m$. In Python and NumPy, arrays are \textbf{0-indexed} ($i = 0, 1, \dots, m-1$). Thus, the first house $(x^{(0)}, y^{(0)}) = (1.0, 300.0)$ is accessed via \texttt{x\_train[0]} and \texttt{y\_train[0]}, and the second house $(x^{(1)}, y^{(1)}) = (2.0, 500.0)$ is accessed via \texttt{x\_train[1]} and \texttt{y\_train[1]}.
+    \item \textbf{Pre-Allocating Output Arrays (\texttt{np.zeros(m)}):} Inside \texttt{compute\_model\_output(x, w, b)}, calling \texttt{f\_wb = np.zeros(m)} pre-allocates a 1D floating-point array of $m$ zeros: \texttt{[0., 0.]}. The loop \texttt{for i in range(m):} iterates over $i = 0, 1, \dots, m-1$ and fills each slot \texttt{f\_wb[i] = w * x[i] + b}.
+    \item \textbf{Matplotlib Data \& Line Plotting (\texttt{plt.scatter} vs.\ \texttt{plt.plot}):} \texttt{plt.scatter(x\_train, y\_train, marker='x', c='r', label='Actual Values')} plots discrete training examples as red crosses (\texttt{marker='x'}, color \texttt{c='r'}), while \texttt{plt.plot(x\_train, tmp\_f\_wb, c='b')} draws a continuous blue straight line connecting the model's predicted $(\hat{y}^{(0)}, \hat{y}^{(1)})$ coordinates. Calling \texttt{plt.legend()} renders the label box and \texttt{plt.show()} displays the figure.
+\end{itemize}
+
+% ============================================================================
+\section{The Squared Error Cost Function $J(w,b)$}
+% ============================================================================
+
+\subsection{Mathematical Formulation and Purpose of Every Term}
+To systematically find the best parameters $(w, b)$ without guessing by eye, we define a \textbf{cost function} $J(w,b)$ that measures how far the model's predictions $\hat{y}^{(i)}$ are from the true targets $y^{(i)}$ across the entire training set:
+
+\begin{equation}
+    J(w,b) = \frac{1}{2m} \sum_{i=1}^{m} \left( \hat{y}^{(i)} - y^{(i)} \right)^2 = \frac{1}{2m} \sum_{i=1}^{m} \left( f_{w,b}(x^{(i)}) - y^{(i)} \right)^2 = \frac{1}{2m} \sum_{i=1}^{m} \left( w x^{(i)} + b - y^{(i)} \right)^2
+\end{equation}
+
+Every component of the \textbf{Squared Error Cost Function} serves a specific mathematical purpose:
+\begin{enumerate}
+    \item \textbf{Individual Prediction Error $\left(\hat{y}^{(i)} - y^{(i)}\right)$:} Measures the vertical distance (residual) between the predicted value on the line and the actual training target for example $i$.
+    \item \textbf{Squaring the Error $\left(\hat{y}^{(i)} - y^{(i)}\right)^2$:} Ensures that positive and negative errors do not cancel each other out when summed, heavily penalizes large outliers, and creates a smooth, differentiable, convex (bowl-shaped) surface.
+    \item \textbf{Summing Over All Examples $\sum_{i=1}^{m}$:} Aggregates the squared errors across all $m$ training examples (written as $\sum_{i=0}^{m-1}$ in 0-indexed Python code).
+    \item \textbf{Dividing by $m$ (Average Squared Error):} Prevents the cost function from automatically growing larger simply because the training dataset has more rows $m$.
+    \item \textbf{Dividing by $2$ (The $\frac{1}{2m}$ Convention):} Including the factor of $\frac{1}{2}$ does not change where the minimum occurs, but makes calculus derivatives cleaner: when differentiating $(wx^{(i)} + b - y^{(i)})^2$, the exponent $2$ comes down to the front and cancels out the $\frac{1}{2}$.
+\end{enumerate}
+
+The formal optimization objective of linear regression is to find parameters $(w, b)$ that make $J(w,b)$ as small as possible:
+\begin{equation}
+    \min_{w,b} \; J(w,b)
+\end{equation}
+
+\subsection{Cost Function Intuition: Simplified 1-Parameter Model ($b = 0$)}
+To visualize the relationship between the model $f_w(x)$ and the cost function $J(w)$ in 2D, we temporarily set $b = 0$ so that the line passes through the origin $(0,0)$:
+\begin{equation}
+    f_w(x^{(i)}) = w x^{(i)}, \qquad J(w) = \frac{1}{2m} \sum_{i=1}^{m} \left( w x^{(i)} - y^{(i)} \right)^2, \qquad \text{Objective: } \min_{w} J(w)
+\end{equation}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Structural Contrast Between the Model Function $f_w(x)$ and Cost Function $J(w)$}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\textbf{Property} & \textbf{Model Function $f_w(x)$ (Data Space)} & \textbf{Cost Function $J(w)$ (Parameter Space)} \\
+\midrule
+\textbf{Function Input \& Axes} & For a \textbf{fixed} parameter $w$, $f_w(x)$ is a function of the input feature $x$. Horizontal axis: $x$; Vertical axis: $y$ (and $\hat{y}$). & For a fixed training dataset, $J(w)$ is a function of the \textbf{parameter $w$}. Horizontal axis: $w$; Vertical axis: cost $J(w)$. \\
+\addlinespace
+\textbf{Geometric Representation} & Each choice of $w$ draws an entire \textbf{straight line} with slope $w$ on the $(x, y)$ data scatter plot. & Each choice of $w$ plots a \textbf{single point} $(w, J(w))$ on a 2D U-shaped parabola curve. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Worked Numerical Example from Lecture: Dataset $(1,1),\; (2,2),\; (3,3)$}
+Consider a training set with $m = 3$ examples: $(x^{(1)}, y^{(1)}) = (1, 1)$, $(x^{(2)}, y^{(2)}) = (2, 2)$, and $(x^{(3)}, y^{(3)}) = (3, 3)$, so $\frac{1}{2m} = \frac{1}{2(3)} = \frac{1}{6}$. Let us trace $J(w)$ step-by-step across four distinct values of $w$:
+
+\begin{enumerate}
+    \item \textbf{Case 1: $w = 1$ (Exact Fit $\rightarrow$ Minimum Cost)}
+    \begin{itemize}
+        \item Model predictions: $f_1(1) = 1$, $f_1(2) = 2$, $f_1(3) = 3$. Every prediction matches $y^{(i)}$ exactly.
+        \item Cost calculation:
+        \begin{equation*}
+            J(1) = \frac{1}{2(3)} \left[ (1 - 1)^2 + (2 - 2)^2 + (3 - 3)^2 \right] = \frac{1}{6} \left[ 0^2 + 0^2 + 0^2 \right] = 0
+        \end{equation*}
+    \end{itemize}
+
+    \item \textbf{Case 2: $w = 0.5$ (Under-sloped Line)}
+    \begin{itemize}
+        \item Model predictions: $f_{0.5}(1) = 0.5$, $f_{0.5}(2) = 1.0$, $f_{0.5}(3) = 1.5$.
+        \item Vertical error gaps: $(0.5 - 1) = -0.5$, $(1.0 - 2) = -1.0$, $(1.5 - 3) = -1.5$.
+        \item Cost calculation:
+        \begin{align*}
+            J(0.5) &= \frac{1}{2(3)} \left[ (0.5 - 1)^2 + (1 - 2)^2 + (1.5 - 3)^2 \right] = \frac{1}{6} \left[ (-0.5)^2 + (-1)^2 + (-1.5)^2 \right] \\
+            &= \frac{1}{6} \left[ 0.25 + 1 + 2.25 \right] = \frac{3.5}{6} \approx 0.58
+        \end{align*}
+    \end{itemize}
+
+    \item \textbf{Case 3: $w = 0$ (Flat Line on the $x$-Axis)}
+    \begin{itemize}
+        \item Model predictions: $f_0(1) = 0$, $f_0(2) = 0$, $f_0(3) = 0$.
+        \item Cost calculation:
+        \begin{equation*}
+            J(0) = \frac{1}{2(3)} \left[ (0 - 1)^2 + (0 - 2)^2 + (0 - 3)^2 \right] = \frac{1}{6} \left[ 1^2 + 2^2 + 3^2 \right] = \frac{1 + 4 + 9}{6} = \frac{14}{6} \approx 2.33
+        \end{equation*}
+    \end{itemize}
+
+    \item \textbf{Case 4: $w = -0.5$ (Downward-Sloping Line)}
+    \begin{itemize}
+        \item Model predictions: $f_{-0.5}(1) = -0.5$, $f_{-0.5}(2) = -1.0$, $f_{-0.5}(3) = -1.5$.
+        \item Cost calculation:
+        \begin{align*}
+            J(-0.5) &= \frac{1}{2(3)} \left[ (-0.5 - 1)^2 + (-1 - 2)^2 + (-1.5 - 3)^2 \right] = \frac{1}{6} \left[ (-1.5)^2 + (-3)^2 + (-4.5)^2 \right] \\
+            &= \frac{2.25 + 9 + 20.25}{6} = \frac{31.5}{6} = 5.25
+        \end{align*}
+    \end{itemize}
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Summary of 1-Parameter Cost Function Values $J(w)$ for Dataset $(1,1), (2,2), (3,3)$}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{ccccX}
+\toprule
+\textbf{Slope $w$} & \textbf{Predictions $[\hat{y}^{(1)}, \hat{y}^{(2)}, \hat{y}^{(3)}]$} & \textbf{Sum of Squared Errors} & \textbf{Exact Cost $J(w)$} & \textbf{Quality of Fit} \\
+\midrule
+$w = -0.5$ & $[-0.5,\; -1.0,\; -1.5]$ & $2.25 + 9.00 + 20.25 = 31.5$ & $\frac{31.5}{6} = 5.25$ & Very poor fit (slopes opposite to data) \\
+$w = 0.0$ & $[0.0,\; 0.0,\; 0.0]$ & $1.00 + 4.00 + 9.00 = 14.0$ & $\frac{14}{6} \approx 2.33$ & Poor fit (flat horizontal line on $x$-axis) \\
+$w = 0.5$ & $[0.5,\; 1.0,\; 1.5]$ & $0.25 + 1.00 + 2.25 = 3.5$ & $\frac{3.5}{6} \approx 0.58$ & Moderate fit (underestimates targets) \\
+$w = 1.0$ & $[1.0,\; 2.0,\; 3.0]$ & $0.00 + 0.00 + 0.00 = 0.0$ & $\frac{0}{6} = 0.00$ & \textbf{Optimal Global Minimum} ($J(1) = 0$) \\
+$w = 1.5$ & $[1.5,\; 3.0,\; 4.5]$ & $0.25 + 1.00 + 2.25 = 3.5$ & $\frac{3.5}{6} \approx 0.58$ & Moderate fit (overestimates targets symmetrically) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{fig3_cost_intuition_1d.pdf}
+    \caption{\textbf{Side-by-Side Relationship Between Model Function $f_w(x)$ and 1-Parameter Cost Function $J(w)$:} \textbf{(a)} In data space $(x, y)$, each choice of slope $w \in \{-0.5, 0.0, 0.5, 1.0\}$ defines a different straight line passing through the origin $(0,0)$; dashed vertical segments show the error gaps $(\hat{y}^{(i)} - y^{(i)})$ for $w=0.5$. \textbf{(b)} In parameter space $(w, J(w))$, each entire straight line from panel (a) maps to a single point $(w, J(w))$ on a convex U-shaped parabola whose global minimum occurs at $w = 1.0, J(1) = 0$.}
+    \label{fig:cost_intuition_1d}
+\end{figure}
+
+\subsection{3D Surface Plots \& 2D Contour Plots for Full 2-Parameter Model $J(w,b)$}
+When we restore both parameters $w$ and $b$ (for example, testing $w = 0.06, b = 50$ on housing data), $J(w,b)$ depends on two inputs:
+\begin{itemize}
+    \item \textbf{3D Surface Plot (``Soup Bowl'' or ``Hammock''):} The horizontal base axes represent parameters $w$ and $b$, and the vertical height above any point $(w,b)$ represents the cost value $J(w,b)$ (for example, the height above $w = -10, b = -15$ is $J(-10, -15)$). Because errors are squared, the surface always forms a convex, 3D soup-bowl shape with a single lowest point at the bottom.
+    \item \textbf{2D Contour Plot (Topographical Map Slices):} Just as a topographical map of Mount Fuji shows horizontal elevation slices from an airplane looking straight down, a contour plot takes horizontal knife slices through the 3D cost bowl and projects them onto a 2D plane with $w$ on the horizontal axis and $b$ on the vertical axis.
+    \item \textbf{Key Properties of Contour Ellipses:}
+    \begin{enumerate}
+        \item Every point lying on the \textbf{same oval/ellipse} has the \textbf{exact same cost height $J(w,b)$}, even though those points have completely different $(w, b)$ values and produce very different straight lines $f_{w,b}(x)$ on the data plot.
+        \item Outer ellipses represent high cost (poor fits, such as $w = -0.15, b = 800$ or flat line $w = 0, b = 360$).
+        \item Moving inward across concentric ellipses decreases cost. The \textbf{global minimum} $\min_{w,b} J(w,b)$ sits at the bullseye center of the smallest innermost ellipse.
+    \end{enumerate}
+\end{itemize}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{fig4_cost_3d_contour.pdf}
+    \caption{\textbf{Visualizing the 2-Parameter Cost Function $J(w,b)$ in 3D and 2D:} \textbf{(a)} In 3D parameter space, squaring the prediction errors produces a smooth, convex ``soup bowl'' surface where height represents cost $J(w,b)$ above any pair $(w, b)$. \textbf{(b)} Slicing the 3D bowl horizontally yields a 2D topographical contour plot of concentric ellipses; all points on a given ellipse share the exact same cost $J(w,b)$, and gradient descent steps monotonically inward across the contours from $(w_0=0, b_0=0)$ to the global minimum bullseye at $(w=200, b=100)$.}
+    \label{fig:cost_3d_contour}
+\end{figure}
+
+\subsection{Lab 03 Code: Implementing the Cost Function $J(w,b)$ \& Walkthrough}
+In \textbf{Optional Lab 03}, we implement \texttt{compute\_cost(x, y, w, b)}. On the two-point dataset $x = [1.0, 2.0], y = [300.0, 500.0]$, fixing $b = 100$ and choosing $w = 200$ yields an exact fit with $J(200, 100) = 0$. On a realistic 6-point dataset $x = [1.0, 1.7, 2.0, 2.5, 3.0, 3.2]$ and $y = [250, 300, 480, 430, 630, 730]$ where points are not collinear, no straight line can achieve $J = 0$; instead, the minimum cost occurs near $w \approx 209, b \approx 2.4$.
+
+\begin{lstlisting}[caption={Lab 03 Implementation: Squared Error Cost Function $J(w,b)$}]
+def compute_cost(x, y, w, b):
+    """
+    Computes the squared error cost function J(w,b) for linear regression.
+    Args:
+      x (ndarray (m,)): Data, m examples
+      y (ndarray (m,)): target values
+      w, b (scalar)   : model parameters
+    Returns:
+      total_cost (float): The cost J(w,b)
+    """
+    m = x.shape[0]
+    cost_sum = 0.0
+    for i in range(m):
+        f_wb = w * x[i] + b
+        cost = (f_wb - y[i]) ** 2
+        cost_sum = cost_sum + cost
+    total_cost = (1 / (2 * m)) * cost_sum
+    return total_cost
+
+# Vectorized NumPy equivalent (fast, no explicit for-loop needed):
+def compute_cost_vectorized(x, y, w, b):
+    m = x.shape[0]
+    f_wb = w * x + b
+    return (1 / (2 * m)) * np.sum((f_wb - y) ** 2)
+\end{lstlisting}
+
+\subsubsection{Line-by-Line Explanation of Lab 03 Code \& Interactive Helper Routines}
+\begin{itemize}
+    \item \textbf{Accumulator Pattern in \texttt{compute\_cost(x, y, w, b)}:} The variable \texttt{cost\_sum = 0.0} initializes a running accumulator before the loop. On each iteration $i \in \{0, \dots, m-1\}$, the code computes the $i^{\text{th}}$ prediction \texttt{f\_wb = w * x[i] + b}, squares the residual error via Python's exponentiation operator \texttt{** 2} (\texttt{cost = (f\_wb - y[i]) ** 2}), and adds it to \texttt{cost\_sum}.
+    \item \textbf{Final Scaling Outside the Loop:} Only after summing over all $m$ examples does the function multiply by $\frac{1}{2m}$: \texttt{total\_cost = (1 / (2 * m)) * cost\_sum}. Placing \texttt{(2 * m)} in parentheses in the denominator is essential in Python so that \texttt{1 / (2 * m)} divides by $2m$ rather than computing $(1/2) \times m$.
+    \item \textbf{Vectorized NumPy Implementation (\texttt{compute\_cost\_vectorized}):} Instead of iterating one row at a time in a Python \texttt{for} loop, NumPy broadcasting evaluates \texttt{f\_wb = w * x + b} across all $m$ elements simultaneously in compiled C code, and \texttt{np.sum((f\_wb - y) ** 2)} sums the squared differences in a single step.
+    \item \textbf{Collinear vs.\ Non-Collinear Datasets in Lab 03:} On the 2-point dataset $(1.0, 300), (2.0, 500)$, a line can pass through both points simultaneously, achieving $J(200, 100) = 0$. On the second 6-point dataset in Lab 03 (\texttt{x\_train = [1.0, 1.7, 2.0, 2.5, 3.0, 3.2]}, \texttt{y\_train = [250, 300, 480, 430, 630, 730]}), the points do not lie on a single straight line, so \textbf{even the best-fit parameters ($w \approx 209, b \approx 2.4$) have a strictly positive minimum cost $J > 0$}.
+\end{itemize}
+
+% ============================================================================
+\section{Gradient Descent Algorithm: Theory, Calculus \& Implementation}
+% ============================================================================
+
+\subsection{General Optimization Concept \& Steepest Descent Intuition}
+\textbf{Gradient descent} is a general optimization algorithm used across all of machine learning---not only to minimize $J(w,b)$ in linear regression, but also to minimize multi-parameter cost functions $J(w_1, w_2, \dots, w_n, b)$ in deep neural networks.
+
+\begin{itemize}
+    \item \textbf{High-Level Procedure:}
+    \begin{enumerate}
+        \item Start with an initial guess for the parameters. For linear regression, the specific initial values do not matter much, so we typically initialize $w = 0$ and $b = 0$.
+        \item Repeatedly adjust $w$ and $b$ by a small step to reduce $J(w,b)$ until the algorithm \textbf{converges} (reaches a minimum where $w$ and $b$ no longer change noticeably with additional steps).
+    \end{enumerate}
+    \item \textbf{Walking Downhill Analogy:} Imagine standing on a grassy hill on a 3D cost surface plot where high points are hills and low points are valleys. At each step, you spin around $360^\circ$, find the direction of \textbf{steepest descent} (the direction that takes you downhill fastest in a tiny baby step), and step there. Repeating this step-by-step leads you to the bottom of a valley.
+    \item \textbf{Local Minima vs.\ Global Minimum:} On non-convex surfaces (such as neural network cost functions), multiple valleys (\textbf{local minima}) exist. Starting at one point on the hill may lead gradient descent into the first valley, whereas starting just a couple of steps to the right can lead gradient descent down into a completely different valley (a second local minimum).
+    \item \textbf{Why Linear Regression Has No Local Minima Problem:} The squared error cost function $J(w,b)$ for linear regression is always a \textbf{convex function} (bowl-shaped). A convex function has \textbf{no local minima other than its single global minimum}. Therefore, as long as the learning rate $\alpha$ is chosen appropriately, gradient descent on linear regression is guaranteed to converge to the global minimum.
+\end{itemize}
+
+\subsection{The Gradient Descent Update Rule \& Simultaneous Updates}
+At every iteration, gradient descent updates parameters $w$ and $b$ using the assignment equations:
+\begin{align}
+    w &= w - \alpha \frac{\partial}{\partial w} J(w,b) \\
+    b &= b - \alpha \frac{\partial}{\partial b} J(w,b)
+\end{align}
+\begin{itemize}
+    \item \textbf{Assignment Operator ($=$) vs.\ Truth Assertion ($==$):} In these update equations, ``$=$'' is the \textbf{code assignment operator} (meaning ``compute the right-hand side and store it into the variable on the left'', like \texttt{a = a + 1}), unlike a mathematical truth assertion (written as \texttt{a == c} in Python).
+    \item \textbf{Learning Rate ($\alpha$):} A small positive scalar (e.g., $\alpha = 0.01$) that controls how big a step we take downhill.
+    \item \textbf{Partial Derivative Terms $\frac{\partial J(w,b)}{\partial w}$ and $\frac{\partial J(w,b)}{\partial b}$:} Measure the slope of the cost surface along the $w$ and $b$ axes, telling us which direction is uphill so that subtracting $\alpha \times \text{derivative}$ steps \textit{downhill}. (While formally partial derivatives in multivariate calculus, in ML code we often casually call them derivatives or gradients, written as \texttt{dj\_dw} and \texttt{dj\_db}.)
+\end{itemize}
+
+\takeaway{Critical Rule: Simultaneous Parameter Updates}{
+Gradient descent requires \textbf{simultaneous updates} of $w$ and $b$ at each step. Both partial derivatives must be evaluated using the \textbf{old (pre-update)} values of $w$ and $b$ before either parameter variable is overwritten. Updating $w$ first and then plugging that newly updated $w$ into the derivative calculation for $b$ changes the algorithm and produces an incorrect update trajectory.
+}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Correct Simultaneous Update vs.\ Incorrect Non-Simultaneous Update}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{XX}
+\toprule
+\textbf{Correct: Simultaneous Update} & \textbf{Incorrect: Non-Simultaneous (Sequential) Update} \\
+\midrule
+$\texttt{temp\_w} = w - \alpha \frac{\partial}{\partial w} J(w, b)$\newline
+$\texttt{temp\_b} = b - \alpha \frac{\partial}{\partial b} J(\mathbf{w}, b)$ \quad \textit{(uses old $w$)}\newline
+$w = \texttt{temp\_w}$\newline
+$b = \texttt{temp\_b}$ &
+$\texttt{temp\_w} = w - \alpha \frac{\partial}{\partial w} J(w, b)$\newline
+$w = \texttt{temp\_w}$ \quad \textit{($w$ overwritten too early!)}\newline
+$\texttt{temp\_b} = b - \alpha \frac{\partial}{\partial b} J(\mathbf{w}, b)$ \quad \textit{(uses already-updated $w$!)}\newline
+$b = \texttt{temp\_b}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Geometric Intuition of the Derivative Term $\frac{d}{dw}J(w)$}
+Consider the 1-parameter cost parabola $J(w)$ with minimum at the bottom of the U-curve. The derivative $\frac{d}{dw}J(w)$ at any point $w$ is the \textbf{slope of the tangent line} ($\frac{\text{height}}{\text{width}}$ of a small right triangle on the tangent line) touching the curve at $w$:
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{How the Sign of the Derivative Automatically Steers $w$ Toward the Minimum ($\alpha > 0$)}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{llllX}
+\toprule
+\textbf{Position of $w$} & \textbf{Tangent Tilt} & \textbf{Slope $\frac{dJ(w)}{dw}$} & \textbf{Update Rule} & \textbf{Effect on $w$ and Cost $J(w)$} \\
+\midrule
+\textbf{Right of Min} & Up \& right & \textbf{Positive} ($> 0$) & $w - \alpha(+)$ & Subtracts positive $\rightarrow$ \textbf{$w$ decreases} (steps \textbf{left} toward minimum, reducing $J$). \\
+\addlinespace
+\textbf{Left of Min} & Down \& right & \textbf{Negative} ($< 0$) & $w - \alpha(-)$ & Subtracts negative $\rightarrow$ \textbf{$w$ increases} (steps \textbf{right} toward minimum, reducing $J$). \\
+\addlinespace
+\textbf{At Local Min} & Flat horizontal & \textbf{Zero} ($= 0$) & $w - \alpha(0) = w$ & Leaves \textbf{$w$ unchanged} (e.g., at $w=5, \alpha=0.1$: $w \leftarrow 5 - 0.1(0) = 5$). Locked at minimum! \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Behavior and Selection of the Learning Rate $\alpha$}
+\begin{enumerate}
+    \item \textbf{If $\alpha$ is Too Small (e.g., $\alpha = 0.0000001$):} Each update multiplies the derivative by a tiny number, resulting in minuscule baby steps. Gradient descent will decrease $J$ and move toward the minimum, but \textbf{convergence will be extremely slow} and require a huge number of iterations.
+    \item \textbf{If $\alpha$ is Too Large (e.g., $\alpha = 0.8$ in Lab 04):} Gradient descent takes a giant step that \textbf{overshoots the minimum}, landing higher up on the opposite wall of the bowl where the cost $J$ is actually \textit{worse} (larger) than before. On the next step, the steeper slope causes an even larger step back across the valley, oscillating back and forth between positive and negative slopes with growing magnitude. Thus, gradient descent \textbf{fails to converge and diverges}.
+    \item \textbf{Why Fixed $\alpha$ Converges Without Needing Manual Decay:} As gradient descent approaches a local minimum, the curve naturally flattens out, so the slope (derivative $\frac{dJ}{dw}$) automatically gets closer and closer to $0$. Therefore, the step size $\alpha \frac{dJ}{dw}$ \textbf{automatically becomes smaller and smaller} with each step even while keeping $\alpha$ fixed at a constant value!
+\end{enumerate}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{fig5_gradient_descent_alpha.pdf}
+    \caption{\textbf{Derivative Sign Geometry and Impact of Learning Rate $\alpha$ on Gradient Descent:} \textbf{(a)} When $w$ is right of the minimum, the tangent slope $\frac{dJ}{dw} > 0$ is positive, so $w - \alpha \frac{dJ}{dw}$ steps left; when $w$ is left of the minimum, $\frac{dJ}{dw} < 0$ is negative, so subtracting a negative number steps right; at the minimum, $\frac{dJ}{dw} = 0$ leaves $w$ unchanged. \textbf{(b)} A tiny learning rate $\alpha$ takes minuscule baby steps (slow convergence), whereas a well-tuned fixed $\alpha$ takes large initial steps that automatically shrink as the slope flattens near the minimum. \textbf{(c)} An overly large learning rate ($\alpha = 0.8$ in Lab 04) overshoots across the valley wall on every update, causing cost $J$ to explode upward (divergence).}
+    \label{fig:gradient_descent_alpha}
+\end{figure}
+
+\subsection{Full Calculus Derivation of Linear Regression Gradients}
+Substituting the linear model $f_{w,b}(x^{(i)}) = wx^{(i)} + b$ into the cost function $J(w,b) = \frac{1}{2m} \sum_{i=1}^{m} (wx^{(i)} + b - y^{(i)})^2$, we apply the chain rule of calculus to derive both partial derivatives:
+
+\subsubsection{Partial Derivative with Respect to Weight $w$}
+\begin{align}
+    \frac{\partial}{\partial w} J(w,b) &= \frac{\partial}{\partial w} \left[ \frac{1}{2m} \sum_{i=1}^{m} \left( f_{w,b}(x^{(i)}) - y^{(i)} \right)^2 \right] = \frac{\partial}{\partial w} \left[ \frac{1}{2m} \sum_{i=1}^{m} \left( w x^{(i)} + b - y^{(i)} \right)^2 \right] \nonumber \\
+    &= \frac{1}{2m} \sum_{i=1}^{m} 2 \left( w x^{(i)} + b - y^{(i)} \right) \cdot \frac{\partial}{\partial w}\left( w x^{(i)} + b - y^{(i)} \right) \nonumber \\
+    &= \frac{1}{2m} \sum_{i=1}^{m} 2 \left( f_{w,b}(x^{(i)}) - y^{(i)} \right) x^{(i)} = \frac{1}{m} \sum_{i=1}^{m} \left( f_{w,b}(x^{(i)}) - y^{(i)} \right) x^{(i)}
+\end{align}
+
+\subsubsection{Partial Derivative with Respect to Bias $b$}
+\begin{align}
+    \frac{\partial}{\partial b} J(w,b) &= \frac{\partial}{\partial b} \left[ \frac{1}{2m} \sum_{i=1}^{m} \left( w x^{(i)} + b - y^{(i)} \right)^2 \right] \nonumber \\
+    &= \frac{1}{2m} \sum_{i=1}^{m} 2 \left( w x^{(i)} + b - y^{(i)} \right) \cdot \frac{\partial}{\partial b}\left( w x^{(i)} + b - y^{(i)} \right) \nonumber \\
+    &= \frac{1}{2m} \sum_{i=1}^{m} 2 \left( f_{w,b}(x^{(i)}) - y^{(i)} \right) \cdot (1) = \frac{1}{m} \sum_{i=1}^{m} \left( f_{w,b}(x^{(i)}) - y^{(i)} \right)
+\end{align}
+
+\subsection{Complete Batch Gradient Descent Algorithm for Linear Regression}
+Combining the update rules with the derived partial derivatives yields the complete \textbf{Batch Gradient Descent} algorithm (called \textit{``Batch''} gradient descent because every single update step sums over the \textbf{entire batch} of all $m$ training examples from $i=1$ to $m$, rather than using a smaller subset of training data; this also inspired the name of DeepLearning.AI's newsletter \textit{The Batch}):
+
+\takeaway{Batch Gradient Descent for Univariate Linear Regression}{
+\textbf{Repeat until convergence} (updating $w$ and $b$ \textbf{simultaneously} at each iteration):
+\begin{align}
+    w &= w - \alpha \frac{1}{m} \sum_{i=1}^{m} \left( f_{w,b}(x^{(i)}) - y^{(i)} \right) x^{(i)} \\
+    b &= b - \alpha \frac{1}{m} \sum_{i=1}^{m} \left( f_{w,b}(x^{(i)}) - y^{(i)} \right)
+\end{align}
+where $f_{w,b}(x^{(i)}) = wx^{(i)} + b$. In the lecture housing demonstration, initializing $w = -0.1, b = 900$ ($f(x) = -0.1x + 900$) and stepping down the contour trajectory converges to the global minimum, predicting $\approx \$250{,}000$ for a $1250\text{ sq ft}$ house.
+}
+
+\subsection{Worked Numerical Iteration of Gradient Descent (Lab 04 Dataset)}
+Let us verify how the formulas work numerically on the first iteration ($t = 0 \rightarrow 1$) of \textbf{Lab 04} using the dataset $(x^{(0)}, y^{(0)}) = (1.0, 300.0)$ and $(x^{(1)}, y^{(1)}) = (2.0, 500.0)$ ($m = 2$), starting from initial parameters $w_0 = 0, b_0 = 0$ with learning rate $\alpha = 0.01$:
+\begin{enumerate}
+    \item \textbf{Initial Predictions at $(w_0=0, b_0=0)$:}
+    \begin{equation*}
+        f_{w,b}(x^{(0)}) = 0(1.0) + 0 = 0, \qquad f_{w,b}(x^{(1)}) = 0(2.0) + 0 = 0
+    \end{equation*}
+    \item \textbf{Initial Cost $J(0,0)$:}
+    \begin{equation*}
+        J(0,0) = \frac{1}{2(2)} \left[ (0 - 300)^2 + (0 - 500)^2 \right] = \frac{1}{4} \left[ 90{,}000 + 250{,}000 \right] = \frac{340{,}000}{4} = 85{,}000
+    \end{equation*}
+    \item \textbf{Compute Partial Derivatives \texttt{dj\_dw} and \texttt{dj\_db} at $(w_0=0, b_0=0)$:}
+    \begin{align*}
+        \frac{\partial J(0,0)}{\partial w} &= \frac{1}{2} \left[ (0 - 300)(1.0) + (0 - 500)(2.0) \right] = \frac{-300 - 1000}{2} = \frac{-1300}{2} = -650.0 \\
+        \frac{\partial J(0,0)}{\partial b} &= \frac{1}{2} \left[ (0 - 300) + (0 - 500) \right] = \frac{-800}{2} = -400.0
+    \end{align*}
+    \item \textbf{Simultaneous Parameter Update ($\alpha = 0.01$):}
+    \begin{align*}
+        w_1 &= w_0 - \alpha \frac{\partial J}{\partial w} = 0 - 0.01(-650.0) = +6.5 \\
+        b_1 &= b_0 - \alpha \frac{\partial J}{\partial b} = 0 - 0.01(-400.0) = +4.0
+    \end{align*}
+    \item \textbf{New Cost After 1 Step $J(6.5, 4.0)$:}
+    \begin{align*}
+        f(1.0) = 10.5,\quad f(2.0) = 17.0 \implies J(6.5, 4.0) &= \frac{1}{4}\left[(10.5 - 300)^2 + (17.0 - 500)^2\right] \\
+        &= 79{,}274.8125 \approx 7.93 \times 10^4
+    \end{align*}
+    Notice that after just one step, the cost dropped from $85{,}000$ to $79{,}274.81$. Running for $10{,}000$ iterations with $\alpha = 0.01$ converges to $(w, b) = (199.9929, 100.0116) \approx (200, 100)$ with cost $J \approx 6.74 \times 10^{-6}$.
+\end{enumerate}
+
+\subsection{Lab 04 Code: Complete Gradient Descent Implementation + Scikit-Learn}
+Below is the full Python implementation from \textbf{Optional Lab 04} (\texttt{compute\_gradient} and \texttt{gradient\_descent}), including both the convergent run ($\alpha = 0.01$) and divergent run ($\alpha = 0.8$), plus the concise \texttt{scikit-learn} equivalent.
+
+\begin{lstlisting}[caption={Lab 04 Implementation: Computing Gradients, Running Gradient Descent, and Scikit-Learn Equivalent}]
+import math
+import numpy as np
+
+def compute_gradient(x, y, w, b):
+    """
+    Computes the gradient for linear regression
+    Args:
+      x (ndarray (m,)): Data, m examples
+      y (ndarray (m,)): target values
+      w, b (scalar)   : model parameters
+    Returns:
+      dj_dw (scalar): The gradient of the cost w.r.t. the parameter w
+      dj_db (scalar): The gradient of the cost w.r.t. the parameter b
+    """
+    m = x.shape[0]
+    dj_dw = 0.0
+    dj_db = 0.0
+
+    for i in range(m):
+        f_wb = w * x[i] + b
+        dj_dw_i = (f_wb - y[i]) * x[i]
+        dj_db_i = f_wb - y[i]
+        dj_db += dj_db_i
+        dj_dw += dj_dw_i
+    dj_dw = dj_dw / m
+    dj_db = dj_db / m
+
+    return dj_dw, dj_db
+
+def gradient_descent(x, y, w_in, b_in, alpha, num_iters, cost_function, gradient_function):
+    """
+    Performs batch gradient descent to fit w, b by taking num_iters steps with learning rate alpha.
+    """
+    J_history = []
+    p_history = []
+    b = b_in
+    w = w_in
+
+    for i in range(num_iters):
+        # 1. Calculate partial derivatives at current (w, b)
+        dj_dw, dj_db = gradient_function(x, y, w, b)
+
+        # 2. Simultaneous update of parameters w and b
+        b = b - alpha * dj_db
+        w = w - alpha * dj_dw
+
+        # 3. Record cost J at each iteration
+        if i < 100000:
+            J_history.append(cost_function(x, y, w, b))
+            p_history.append([w, b])
+
+        if i % math.ceil(num_iters / 10) == 0:
+            print(f"Iteration {i:4}: Cost {J_history[-1]:0.2e} ",
+                  f"dj_dw: {dj_dw: 0.3e}, dj_db: {dj_db: 0.3e}  ",
+                  f"w: {w: 0.3e}, b:{b: 0.5e}")
+
+    return w, b, J_history, p_history
+
+# --- Run 1: Convergent Gradient Descent (alpha = 0.01, iterations = 10000) ---
+x_train = np.array([1.0, 2.0])
+y_train = np.array([300.0, 500.0])
+
+w_final, b_final, J_hist, p_hist = gradient_descent(
+    x_train, y_train, w_in=0, b_in=0, alpha=1.0e-2,
+    num_iters=10000, cost_function=compute_cost, gradient_function=compute_gradient
+)
+print(f"(w,b) found by gradient descent: ({w_final:8.4f}, {b_final:8.4f})")
+# Output: (w,b) found by gradient descent: (199.9929, 100.0116)
+# Predictions: 1000 sqft -> $300.0k, 1200 sqft -> $340.0k, 2000 sqft -> $500.0k
+
+# --- Run 2: Divergent Gradient Descent when alpha is too large (alpha = 0.8, iterations = 10) ---
+# With alpha = 0.8, dj_dw alternates sign (-6.50e+02 -> +1.97e+03 -> -5.96e+03 ...)
+# and Cost explodes upward (7.93e+05 -> 7.26e+06 -> ... -> 2.57e+12) instead of decreasing!
+
+# --- Production Equivalent: Fitting the Same Model in Scikit-Learn ---
+from sklearn.linear_model import LinearRegression
+
+X_2d = x_train.reshape(-1, 1)  # Scikit-learn expects 2D feature matrix of shape (m, n_features)
+lr_model = LinearRegression()
+lr_model.fit(X_2d, y_train)
+print(f"Scikit-Learn w = {lr_model.coef_[0]:.4f}, b = {lr_model.intercept_:.4f}")
+print(f"Scikit-Learn 1200 sqft prediction: ${lr_model.predict([[1.2]])[0]:.1f}k")
+\end{lstlisting}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{fig6_lab04_learning_curve.pdf}
+    \caption{\textbf{Lab 04 Learning Curve (Cost $J(w,b)$ vs.\ Iteration Step):} \textbf{(a)} During the first $100$ iterations from $(w_0=0, b_0=0)$ with $\alpha = 0.01$, gradients \texttt{dj\_dw} and \texttt{dj\_db} are large, causing cost $J(w,b)$ to drop precipitously from $85{,}000$ down toward $\approx 3.1$. \textbf{(b)} Plotting iterations $1{,}000$ to $10{,}000$ on a zoomed vertical scale shows fine asymptotic convergence as $(w, b)$ settles toward $(199.9929, 100.0116)$ and cost approaches $0$.}
+    \label{fig:lab04_learning_curve}
+\end{figure}
+
+\subsubsection{Line-by-Line Explanation of Lab 04 Code (Gradient Computation, History Logging \& Divergence)}
+\begin{itemize}
+    \item \textbf{Inside \texttt{compute\_gradient(x, y, w, b)}:}
+    \begin{enumerate}
+        \item Initializes both partial derivative accumulators \texttt{dj\_dw = 0.0} and \texttt{dj\_db = 0.0} before looping over the $m$ training examples.
+        \item Inside the loop (\texttt{for i in range(m):}), computes the model prediction \texttt{f\_wb = w * x[i] + b} for example $i$, then computes that single example's contribution to both partial derivatives: \texttt{dj\_dw\_i = (f\_wb - y[i]) * x[i]} and \texttt{dj\_db\_i = f\_wb - y[i]}.
+        \item Adds both contributions to the running totals (\texttt{dj\_dw += dj\_dw\_i} and \texttt{dj\_db += dj\_db\_i}) and divides both sums by \texttt{m} outside the loop (\texttt{dj\_dw = dj\_dw / m}, \texttt{dj\_db = dj\_db / m}) before returning the tuple \texttt{dj\_dw, dj\_db}.
+    \end{enumerate}
+    \item \textbf{How \texttt{gradient\_descent(...)} Achieves Simultaneous Updates Cleanly:}
+    \begin{enumerate}
+        \item Notice that in \texttt{gradient\_descent}, the line \texttt{dj\_dw, dj\_db = gradient\_function(x, y, w, b)} computes \textbf{both} partial derivatives completely using the current $(w, b)$ before either \texttt{b} or \texttt{w} is modified.
+        \item Because \texttt{dj\_dw} and \texttt{dj\_db} are already stored as numbers in memory, writing \texttt{b = b - alpha * dj\_db} followed by \texttt{w = w - alpha * dj\_dw} performs a true \textbf{simultaneous update} without needing separate \texttt{temp\_w} and \texttt{temp\_b} variables!
+    \end{enumerate}
+    \item \textbf{Quiver Plot Intuition in Lab 04 (\texttt{plt\_gradients}):} Lab 04 visualizes the 2D gradient vector $\nabla J(w,b) = \left[\frac{\partial J}{\partial w}, \frac{\partial J}{\partial b}\right]$ using a quiver (arrow) plot. Each arrow's length represents the magnitude of the gradient at $(w,b)$, and its direction points \textbf{uphill (away from the minimum)}. Because gradient descent \textit{subtracts} $\alpha \nabla J(w,b)$, the parameter update steps in the exact opposite direction---straight downhill toward the minimum.
+    \item \textbf{Tracking Convergence with \texttt{J\_history} and \texttt{p\_history}:} On every iteration $i < 100{,}000$ (capped at $100{,}000$ to prevent memory exhaustion), the function appends the new cost \texttt{cost\_function(x, y, w, b)} to \texttt{J\_history} and the parameter pair \texttt{[w, b]} to \texttt{p\_history}. Plotting \texttt{J\_history} vs.\ iteration index (Figure~\ref{fig:lab04_learning_curve}) is the primary diagnostic tool to verify whether gradient descent is converging: in a healthy run, $J$ must decrease monotonically at every step.
+    \item \textbf{Progress Logging Modulo Rule (\texttt{if i \% math.ceil(num\_iters / 10) == 0:}):} Divides total iterations into $10$ equal checkpoints (e.g., every $1{,}000$ steps when \texttt{num\_iters = 10000}) and prints the current iteration, cost $J$, gradients \texttt{dj\_dw} and \texttt{dj\_db}, and parameters \texttt{w, b}.
+    \item \textbf{Diagnosing Divergence in Run 2 ($\alpha = 0.8$):} When \texttt{tmp\_alpha = 8.0e-1} ($0.8$), the printed log shows \texttt{dj\_dw} flipping sign on every single step ($-6.50\times 10^2 \rightarrow +1.97\times 10^3 \rightarrow -5.96\times 10^3 \rightarrow +1.80\times 10^4$) while cost $J$ skyrockets from $7.93\times 10^5$ to $2.57\times 10^{12}$ in just $10$ steps---confirming that $\alpha$ is too large and overshooting the valley walls (Figure~\ref{fig:gradient_descent_alpha}c).
+    \item \textbf{Why \texttt{x\_train.reshape(-1, 1)} is Required in Scikit-Learn:} While our custom Lab 02--04 functions accept a 1D vector of shape \texttt{(m,)}, production libraries like \texttt{scikit-learn} (\texttt{LinearRegression.fit(X, y)}) expect a 2D feature matrix $\mathbf{X}$ of shape \texttt{(m, n\_features)}. Calling \texttt{x\_train.reshape(-1, 1)} reshapes \texttt{(2,)} into \texttt{(2, 1)} ($2$ rows, $1$ feature column), after which \texttt{lr\_model.coef\_[0]} returns $w = 200.0000$ and \texttt{lr\_model.intercept\_} returns $b = 100.0000$.
+\end{itemize}
+
+% ============================================================================
+\section{Master Formula \& Concept Cheat Sheet (Exam \& Review Summary)}
+% ============================================================================
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Course 1 Week 1 Complete Mathematical \& Algorithmic Summary}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\textbf{Concept / Component} & \textbf{Mathematical Formula} & \textbf{Key Intuition \& Exam Takeaways} \\
+\midrule
+\textbf{Univariate Linear Model} & $\hat{y}^{(i)} = f_{w,b}(x^{(i)}) = wx^{(i)} + b$ & Straight-line mapping from single input feature $x$ to continuous predicted target $\hat{y}$. $w$ is slope; $b$ is $y$-intercept. \\
+\addlinespace
+\textbf{Squared Error Cost Function} & $J(w,b) = \frac{1}{2m} \sum_{i=1}^{m} \left(f_{w,b}(x^{(i)}) - y^{(i)}\right)^2$ & Measures average squared vertical distance between predictions and true targets. Convex 3D ``soup bowl'' surface; factor $\frac{1}{2}$ cancels the $2$ during differentiation. \\
+\addlinespace
+\textbf{Gradient w.r.t.\ Weight $w$} & $\frac{\partial J(w,b)}{\partial w} = \frac{1}{m} \sum_{i=1}^{m} \left(f_{w,b}(x^{(i)}) - y^{(i)}\right) x^{(i)}$ & Slope of $J$ along $w$-axis (\texttt{dj\_dw}). Multiplies each example's prediction error by its input feature $x^{(i)}$. \\
+\addlinespace
+\textbf{Gradient w.r.t.\ Bias $b$} & $\frac{\partial J(w,b)}{\partial b} = \frac{1}{m} \sum_{i=1}^{m} \left(f_{w,b}(x^{(i)}) - y^{(i)}\right)$ & Slope of $J$ along $b$-axis (\texttt{dj\_db}). Average raw error across all $m$ examples (no $x^{(i)}$ factor at the end). \\
+\addlinespace
+\textbf{Batch Gradient Descent} & $w \leftarrow w - \alpha \frac{\partial J(w,b)}{\partial w}$\newline $b \leftarrow b - \alpha \frac{\partial J(w,b)}{\partial b}$ & Must update $w$ and $b$ \textbf{simultaneously} using all $m$ examples per step. Converges to global minimum on convex $J(w,b)$ when $\alpha$ is properly tuned. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

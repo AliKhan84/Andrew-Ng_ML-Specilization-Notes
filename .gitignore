@@ -1,0 +1,26 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+
+# Original source drop duplicates (organized under Course-1-Supervised-ML/)
+C1W1LinearRegressionStudyNotes (2).pdf
+C1W1_Study_Notes_LaTeX_Source.zip
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
